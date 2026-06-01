@@ -465,7 +465,7 @@ body::before {
 }
 
 .creative-thumb {
-  height: 100px;
+  height: 190px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -477,9 +477,18 @@ body::before {
 .creative-thumb.img-br { background: linear-gradient(135deg, #1a1a0d 0%, #2a2510 50%, #1a1808 100%); }
 .creative-thumb.img-us { background: linear-gradient(135deg, #0d1020 0%, #141530 50%, #0a0d18 100%); }
 
+.creative-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.08) 0%, transparent 35%, rgba(0,0,0,0.38) 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
 .creative-thumb-icon {
-  font-size: 28px;
-  opacity: 0.5;
+  font-size: 32px;
+  opacity: 0.35;
   position: relative;
   z-index: 1;
 }
@@ -489,12 +498,16 @@ body::before {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
-  opacity: 0.88;
-  transition: opacity 0.3s;
+  object-position: center 15%;
+  opacity: 1;
+  transition: transform 0.45s ease, opacity 0.3s;
+  transform: scale(1);
   z-index: 2;
 }
-.creative-card:hover .creative-thumb-img { opacity: 1; }
+.creative-card:hover .creative-thumb-img {
+  transform: scale(1.06);
+  opacity: 1;
+}
 
 /* Thumb upload overlay */
 .thumb-upload-hint {
@@ -549,6 +562,8 @@ body::before {
   padding: 3px 8px;
   border-radius: 20px;
   font-weight: 500;
+  z-index: 4;
+  backdrop-filter: blur(4px);
 }
 .type-badge.vid-br { background: rgba(52,211,153,0.2); color: var(--br); border: 1px solid rgba(52,211,153,0.3); }
 .type-badge.vid-us { background: rgba(96,165,250,0.2); color: var(--us); border: 1px solid rgba(96,165,250,0.3); }
@@ -558,13 +573,15 @@ body::before {
 .rank-badge {
   position: absolute;
   top: 10px; right: 10px;
-  width: 22px; height: 22px;
+  width: 24px; height: 24px;
   border-radius: 50%;
   background: var(--gold);
   color: #000;
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   display: flex; align-items: center; justify-content: center;
+  z-index: 4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 
 .creative-body { padding: 16px; }
@@ -1418,7 +1435,7 @@ function buildCards(filter) {
         <span class="creative-thumb-icon">${getIcon(tipo)}</span>
         ${hasImg ? `<img src="${thumbSrc}" alt="${nome}" class="creative-thumb-img">` : ''}
         <div class="thumb-upload-hint" onclick="event.stopPropagation();pickThumb('${safeNome}',this)">
-          <span>📎</span><span>Adicionar imagem</span>
+          <span>${hasImg ? '🔄' : '📎'}</span><span>${hasImg ? 'Trocar imagem' : 'Adicionar imagem'}</span>
         </div>
         <button class="thumb-clear-btn" title="Remover imagem" onclick="event.stopPropagation();clearThumb('${safeNome}',this)">✕</button>
         <span class="type-badge ${typeClass}">${pais === 'BR' ? '🇧🇷' : '🇺🇸'} ${getTypeLabel(pais,tipo)}</span>
