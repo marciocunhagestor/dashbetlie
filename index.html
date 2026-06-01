@@ -772,6 +772,70 @@ body::before {
 .anim-6 { animation-delay: 0.30s; }
 .anim-7 { animation-delay: 0.35s; }
 
+/* === IMAGE POPUP === */
+.img-popup-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(8,13,24,0.92);
+  backdrop-filter: blur(10px);
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  animation: fadeIn 0.18s ease;
+}
+.img-popup-overlay.active { display: flex; }
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+.img-popup-box {
+  position: relative;
+  max-width: min(88vw, 820px);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  cursor: default;
+  animation: scaleIn 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes scaleIn { from { opacity:0; transform:scale(0.88) } to { opacity:1; transform:scale(1) } }
+.img-popup-box img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid rgba(201,168,76,0.3);
+  box-shadow: 0 32px 100px rgba(0,0,0,0.8);
+}
+.img-popup-name {
+  color: var(--cream2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0.7;
+}
+.img-popup-close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--cream2);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.img-popup-close:hover { border-color: var(--gold); color: var(--gold); background: var(--bg3); }
+.creative-thumb[data-has-img="1"] { cursor: zoom-in; }
+
 /* === SCROLLBAR === */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg2); }
@@ -1218,40 +1282,44 @@ body::before {
   </footer>
 </div>
 
+<div class="img-popup-overlay" id="imgPopup" onclick="closeThumbPopup()">
+  <div class="img-popup-box" onclick="event.stopPropagation()">
+    <button class="img-popup-close" onclick="closeThumbPopup()">✕</button>
+    <img id="imgPopupImg" src="" alt="">
+    <div class="img-popup-name" id="imgPopupName"></div>
+  </div>
+</div>
+
 <script>
 // =====================
 //  DATA
 // =====================
 const rawCreatives = [
   // país, nome, tipo, spend, leads, cpl, ctr_link, hook_rate, thruPlays, impressoes, p25, p50, p75, p100, cpm, cpc, thumb_url
-  // thumb_url (índice 16):
-  //   Imagens → URL gerada do hash: facebook.com/ads/image/?d={hash} (funciona se estiver logado no Facebook no mesmo browser)
-  //   Vídeos  → graph.facebook.com/{video_id}/picture (requer access_token da API; substitua por caminho local se preferir)
-  //   Alternativa robusta: baixe os arquivos para assets/ e use 'assets/IMG_06_EUA26.png'
-  ['BR','[V] BTliê 25.Nov 02 – Voce sabia','VID',216.19,8,27.02,2.53,0.448,348,2905,394,216,146,73,74.40,0,'https://graph.facebook.com/1164249568541074/picture'],
-  ['BR','AD11_PFS – NÃO CONSIGO ACEITAR MINHA CASA','VID',190.78,14,13.63,5.72,0.538,577,2222,368,230,162,104,85.86,0,'https://graph.facebook.com/1300462758800084/picture'],
-  ['BR','AD09_PFS – Bel não consigo aceitar minha casa','VID',146.38,11,13.31,4.44,0.558,486,2113,317,172,122,63,69.26,0,'https://graph.facebook.com/1248895257181371/picture'],
-  ['BR','VID_03_EUA26','VID',125.33,0,0,0.28,0.734,7912,27181,8355,5512,3323,1846,4.61,0,'https://graph.facebook.com/2089556024964544/picture'],
-  ['BR','IMG_07_BTELIE26','IMG',141.59,6,23.60,3.10,0.008,0,2492,0,0,0,0,56.82,0,'https://www.facebook.com/ads/image/?d=27f83aa5b4b796775e55e50d70d90686'],
-  ['BR','Post IG – A influência das cores em…','VID',84.28,0,0,2.97,0.455,656,3001,642,483,386,193,28.08,0,'https://graph.facebook.com/1676892243314446/picture'],
-  ['BR','AD08_PFS – BT casa bela com boas energias','VID',94.93,9,10.55,4.97,0.584,178,1229,235,116,79,51,77.24,0,'https://graph.facebook.com/2130318664434704/picture'],
-  ['BR','IMG_05_BTELIE26','IMG',81.74,3,27.25,4.26,0.044,23,1220,65,46,32,23,67.00,0,''],
-  ['BR','AD04_Storytelling – você e o ambiente','VID',37.74,3,12.58,5.37,0.491,88,317,66,33,18,8,119.06,0,'https://graph.facebook.com/2426049294452582/picture'],
-  ['BR','AD07_PFS – BT criativo feed Bel BPQN','VID',33.91,0,0,6.50,0.432,69,340,31,18,13,1,99.74,0,'https://graph.facebook.com/4356440674634907/picture'],
-  ['BR','IMG_06_BTELIE26','IMG',31.11,0,0,3.37,0.006,0,534,0,0,0,0,58.26,0,'https://www.facebook.com/ads/image/?d=463e5e5c440e7268a7237407b557438d'],
-  ['BR','AD10_PFS – na hora do projeto','VID',25.18,1,10.52,3.99,0.528,45,278,55,32,20,14,90.58,0,'https://graph.facebook.com/783897554766808/picture'],
-  ['BR','IMG_04_BTELIE26','IMG',19.92,2,9.86,4.11,0.016,1,407,6,4,2,1,48.94,0,'https://www.facebook.com/ads/image/?d=14992d3bf09d66cf72896f34181492ab'],
-  ['BR','IMG_03_BTELIE26','IMG',1.10,0,0,8.33,0.000,0,24,0,0,0,0,45.83,0,'https://www.facebook.com/ads/image/?d=747a579ed8e224c9a560bf835573385a'],
-  ['BR','VID_02_EUA26 (BR)','VID',0.62,0,0,0,0.365,20,159,23,12,9,7,3.90,0,'https://graph.facebook.com/2381245192397796/picture'],
-  ['BR','VID_05_EUA26 (BR)','VID',0.42,0,0,0.86,0.483,17,116,23,13,11,7,3.62,0,'https://graph.facebook.com/797769026550413/picture'],
-  ['BR','VID_04_EUA26 (BR)','VID',0.15,0,0,0,0.596,9,52,11,6,5,5,2.88,0,'https://graph.facebook.com/1641162713783869/picture'],
-  ['US','IMG_06_EUA26','IMG',132.73,1,131.17,2.04,0.023,0,5083,4,0,0,0,26.11,0,'https://www.facebook.com/ads/image/?d=e6b8cc6193d4d44eab9a6d1e089e5110'],
-  ['US','VID_01_EUA26','VID',122.36,1,92.13,5.98,0.441,207,2307,157,79,65,50,53.05,0,'https://graph.facebook.com/1516862709829418/picture'],
-  ['US','VID_02_EUA26','VID',107.15,0,0,7.63,0.161,50,1666,52,27,21,9,64.25,0,'https://graph.facebook.com/2381245192397796/picture'],
-  ['US','VID_03_EUA26','VID',15.06,0,0,2.52,0.272,14,262,14,11,7,5,57.48,0,'https://graph.facebook.com/2089556024964544/picture'],
-  ['US','IMG_01_EUA26','IMG',9.46,0,0,1.27,0.000,0,419,0,0,0,0,22.57,0,'https://www.facebook.com/ads/image/?d=0bb74a282170328ab2228e821fc483b1'],
-  ['US','IMG_02_EUA26','IMG',8.36,0,0,1.19,0.000,0,409,0,0,0,0,20.44,0,'https://www.facebook.com/ads/image/?d=608972da160f4e4380b1e529c945c1fd'],
-  ['US','IMG_03_EUA26','IMG',7.74,0,0,1.85,0.000,0,273,0,0,0,0,28.35,0,'https://www.facebook.com/ads/image/?d=3eccaca660fce0cf37760f92f75f39e2'],
+  ['BR','[V] BTliê 25.Nov 02 – Voce sabia','VID',216.19,8,27.02,2.53,0.448,348,2905,394,216,146,73,74.40,0,''],
+  ['BR','AD11_PFS – NÃO CONSIGO ACEITAR MINHA CASA','VID',190.78,14,13.63,5.72,0.538,577,2222,368,230,162,104,85.86,0,'assets/AD11_nao-consigo-aceitar.png'],
+  ['BR','AD09_PFS – Bel não consigo aceitar minha casa','VID',146.38,11,13.31,4.44,0.558,486,2113,317,172,122,63,69.26,0,'assets/AD09_nao-consigo-aceitar.png'],
+  ['BR','VID_03_EUA26','VID',125.33,0,0,0.28,0.734,7912,27181,8355,5512,3323,1846,4.61,0,''],
+  ['BR','IMG_07_BTELIE26','IMG',141.59,6,23.60,3.10,0.008,0,2492,0,0,0,0,56.82,0,'assets/IMG_07_BTELIE26.png'],
+  ['BR','Post IG – A influência das cores em…','VID',84.28,0,0,2.97,0.455,656,3001,642,483,386,193,28.08,0,''],
+  ['BR','AD08_PFS – BT casa bela com boas energias','VID',94.93,9,10.55,4.97,0.584,178,1229,235,116,79,51,77.24,0,'assets/AD08_casa-bela.png'],
+  ['BR','IMG_05_BTELIE26','IMG',81.74,3,27.25,4.26,0.044,23,1220,65,46,32,23,67.00,0,'assets/IMG_05_BTELIE26.png'],
+  ['BR','AD04_Storytelling – você e o ambiente','VID',37.74,3,12.58,5.37,0.491,88,317,66,33,18,8,119.06,0,'assets/AD04_voce-e-o-ambiente.png'],
+  ['BR','AD07_PFS – BT criativo feed Bel BPQN','VID',33.91,0,0,6.50,0.432,69,340,31,18,13,1,99.74,0,'assets/AD07_criativo-feed-bel.png'],
+  ['BR','IMG_06_BTELIE26','IMG',31.11,0,0,3.37,0.006,0,534,0,0,0,0,58.26,0,'assets/IMG_06_BTELIE26.png'],
+  ['BR','AD10_PFS – na hora do projeto','VID',25.18,1,10.52,3.99,0.528,45,278,55,32,20,14,90.58,0,''],
+  ['BR','IMG_04_BTELIE26','IMG',19.92,2,9.86,4.11,0.016,1,407,6,4,2,1,48.94,0,'assets/IMG_04_BTELIE26.png'],
+  ['BR','IMG_03_BTELIE26','IMG',1.10,0,0,8.33,0.000,0,24,0,0,0,0,45.83,0,'assets/IMG_03_BTELIE26.png'],
+  ['BR','VID_02_EUA26 (BR)','VID',0.62,0,0,0,0.365,20,159,23,12,9,7,3.90,0,''],
+  ['BR','VID_05_EUA26 (BR)','VID',0.42,0,0,0.86,0.483,17,116,23,13,11,7,3.62,0,''],
+  ['BR','VID_04_EUA26 (BR)','VID',0.15,0,0,0,0.596,9,52,11,6,5,5,2.88,0,''],
+  ['US','IMG_06_EUA26','IMG',132.73,1,131.17,2.04,0.023,0,5083,4,0,0,0,26.11,0,'assets/IMG_06_EUA26.png'],
+  ['US','VID_01_EUA26','VID',122.36,1,92.13,5.98,0.441,207,2307,157,79,65,50,53.05,0,'assets/IMG_01_EUA26.png'],
+  ['US','VID_02_EUA26','VID',107.15,0,0,7.63,0.161,50,1666,52,27,21,9,64.25,0,'assets/IMG_02_EUA26.png'],
+  ['US','VID_03_EUA26','VID',15.06,0,0,2.52,0.272,14,262,14,11,7,5,57.48,0,''],
+  ['US','IMG_01_EUA26','IMG',9.46,0,0,1.27,0.000,0,419,0,0,0,0,22.57,0,'assets/IMG_01_EUA26.png'],
+  ['US','IMG_02_EUA26','IMG',8.36,0,0,1.19,0.000,0,409,0,0,0,0,20.44,0,'assets/IMG_02_EUA26.png'],
+  ['US','IMG_03_EUA26','IMG',7.74,0,0,1.85,0.000,0,273,0,0,0,0,28.35,0,'assets/IMG_03_EUA26.png'],
 ];
 // índice 16 = thumb_url: URL do criativo (fallback automático para gradiente se a imagem não carregar)
 
@@ -1340,16 +1408,16 @@ function buildCards(filter) {
     const hookBar = Math.min(100, hookPct);
     const shortName = nome.length > 40 ? nome.substring(0,38)+'…' : nome;
     const savedImg = getThumbFromStorage(nome);
-    const thumbSrc = savedImg || '';
+    const thumbSrc = savedImg || r[16] || '';
     const hasImg = !!thumbSrc;
     const safeNome = nome.replace(/'/g,"\\'");
 
     return `
     <div class="creative-card ${isTop?'top3':''}" data-pais="${pais}" data-tipo="${tipo}">
-      <div class="creative-thumb ${thumbClass}" data-has-img="${hasImg?'1':'0'}">
+      <div class="creative-thumb ${thumbClass}" data-has-img="${hasImg?'1':'0'}" ${hasImg ? `onclick="openThumbPopup('${safeNome}','${thumbSrc}')"` : ''}>
         <span class="creative-thumb-icon">${getIcon(tipo)}</span>
         ${hasImg ? `<img src="${thumbSrc}" alt="${nome}" class="creative-thumb-img">` : ''}
-        <div class="thumb-upload-hint" onclick="pickThumb('${safeNome}',this)">
+        <div class="thumb-upload-hint" onclick="event.stopPropagation();pickThumb('${safeNome}',this)">
           <span>📎</span><span>Adicionar imagem</span>
         </div>
         <button class="thumb-clear-btn" title="Remover imagem" onclick="event.stopPropagation();clearThumb('${safeNome}',this)">✕</button>
@@ -1527,6 +1595,23 @@ function pickThumb(nome, hintEl) {
   _pickHint = hintEl;
   _fileInput.click();
 }
+
+// =====================
+//  IMAGE POPUP
+// =====================
+function openThumbPopup(nome, src) {
+  if (!src) return;
+  document.getElementById('imgPopupImg').src = src;
+  document.getElementById('imgPopupImg').alt = nome;
+  document.getElementById('imgPopupName').textContent = nome;
+  document.getElementById('imgPopup').classList.add('active');
+  document.addEventListener('keydown', _popupEsc);
+}
+function closeThumbPopup() {
+  document.getElementById('imgPopup').classList.remove('active');
+  document.removeEventListener('keydown', _popupEsc);
+}
+function _popupEsc(e) { if (e.key === 'Escape') closeThumbPopup(); }
 
 // =====================
 //  INIT
