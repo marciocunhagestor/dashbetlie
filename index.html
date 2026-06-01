@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTliê — Dashboard de Campanhas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080d18;
+  --bg2:       #0e1526;
+  --bg3:       #141e30;
+  --card:      #111827;
+  --card2:     #1a2540;
+  --border:    rgba(201,168,76,0.18);
+  --gold:      #c9a84c;
+  --gold-dim:  #8a6f2e;
+  --gold-glow: rgba(201,168,76,0.12);
+  --cream:     #f0e8d8;
+  --cream2:    #b8a99a;
+  --gray:      #6b7280;
+  --br:        #34d399;
+  --br-dim:    rgba(52,211,153,0.15);
+  --us:        #60a5fa;
+  --us-dim:    rgba(96,165,250,0.15);
+  --red:       #f87171;
+  --red-dim:   rgba(248,113,113,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === BACKGROUND TEXTURE === */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(201,168,76,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(96,165,250,0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 28px 60px; }
+
+/* === HEADER === */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+.header-left { display: flex; flex-direction: column; gap: 4px; }
+.logo-line {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 54px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+  line-height: 1;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  box-shadow: 0 0 12px var(--gold);
+}
+.tagline {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+}
+.header-right { text-align: right; }
+.period-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream2);
+  margin-bottom: 6px;
+}
+.period-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--cream);
+}
+
+/* === SECTION TITLE === */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.section-label h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--gold);
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* === KPI CARDS === */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 48px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.kpi-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.kpi-card:hover::before { opacity: 1; }
+
+.kpi-card.accent { border-color: rgba(201,168,76,0.35); }
+.kpi-card.accent::before { opacity: 1; }
+
+.kpi-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream2);
+  margin-bottom: 10px;
+  font-weight: 400;
+}
+.kpi-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.kpi-value.gold { color: var(--gold); }
+.kpi-value.green { color: var(--br); }
+.kpi-value.red { color: var(--red); }
+.kpi-sub {
+  font-size: 10px;
+  color: var(--gray);
+  margin-top: 6px;
+  letter-spacing: 0.05em;
+}
+.kpi-badge {
+  position: absolute;
+  top: 14px; right: 14px;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.kpi-badge.br { background: var(--br-dim); color: var(--br); }
+.kpi-badge.us { background: var(--us-dim); color: var(--us); }
+
+/* === FUNNELS === */
+.funnels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+.funnel-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  position: relative;
+  overflow: hidden;
+}
+.funnel-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.funnel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.funnel-country {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.funnel-flag {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.funnel-flag.br { background: var(--br-dim); }
+.funnel-flag.us { background: var(--us-dim); }
+.funnel-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+.funnel-title.br { color: var(--br); }
+.funnel-title.us { color: var(--us); }
+.funnel-cpl-badge {
+  text-align: right;
+}
+.funnel-cpl-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream2);
+  margin-bottom: 3px;
+}
+.funnel-cpl-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.funnel-cpl-value.br { color: var(--br); }
+.funnel-cpl-value.us { color: var(--red); }
+
+/* Funnel Stages */
+.funnel-stages { display: flex; flex-direction: column; gap: 4px; }
+.funnel-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.funnel-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.funnel-bar {
+  height: 42px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  position: relative;
+  transition: all 0.6s ease;
+}
+.funnel-bar.br { background: linear-gradient(90deg, rgba(52,211,153,0.25), rgba(52,211,153,0.12)); border: 1px solid rgba(52,211,153,0.3); }
+.funnel-bar.us { background: linear-gradient(90deg, rgba(96,165,250,0.25), rgba(96,165,250,0.12)); border: 1px solid rgba(96,165,250,0.3); }
+.funnel-bar:hover { filter: brightness(1.3); }
+
+.funnel-stage-name {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--cream);
+}
+.funnel-stage-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: -0.01em;
+}
+.funnel-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+.funnel-arrow-line {
+  width: 1px;
+  height: 10px;
+  background: var(--border);
+}
+.funnel-conv {
+  font-size: 10px;
+  color: var(--cream2);
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+}
+.funnel-conv.good { color: var(--br); background: var(--br-dim); }
+.funnel-conv.warn { color: var(--gold); background: rgba(201,168,76,0.1); }
+.funnel-conv.bad  { color: var(--red); background: var(--red-dim); }
+
+/* === VIDEO RETENTION === */
+.retention-section { margin-bottom: 48px; }
+.retention-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.retention-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+}
+.retention-title {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 24px;
+}
+.retention-flag { font-size: 16px; }
+.retention-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 400;
+}
+.retention-bars { display: flex; flex-direction: column; gap: 14px; }
+.ret-row { display: flex; flex-direction: column; gap: 5px; }
+.ret-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.ret-name {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cream2);
+}
+.ret-vals {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ret-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--cream);
+}
+.ret-pct {
+  font-size: 10px;
+  color: var(--cream2);
+}
+.ret-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ret-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+.ret-fill.br-25 { background: linear-gradient(90deg, #34d399, #10b981); }
+.ret-fill.br-50 { background: linear-gradient(90deg, #6ee7b7, #34d399); }
+.ret-fill.br-75 { background: linear-gradient(90deg, #a7f3d0, #6ee7b7); }
+.ret-fill.br-100 { background: linear-gradient(90deg, #d1fae5, #a7f3d0); }
+.ret-fill.us-25 { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
+.ret-fill.us-50 { background: linear-gradient(90deg, #93c5fd, #60a5fa); }
+.ret-fill.us-75 { background: linear-gradient(90deg, #bfdbfe, #93c5fd); }
+.ret-fill.us-100 { background: linear-gradient(90deg, #dbeafe, #bfdbfe); }
+
+/* === CREATIVES === */
+.creatives-section { margin-bottom: 48px; }
+.creatives-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 400;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--cream2);
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--gold-glow);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.creatives-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.creative-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+}
+.creative-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,168,76,0.2);
+}
+.creative-card.top3 { border-color: rgba(201,168,76,0.4); }
+.creative-card.top3::before {
+  content: '';
+  display: block;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.creative-thumb {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.creative-thumb.vid-br { background: linear-gradient(135deg, #0d2b1e 0%, #142e20 50%, #0a1f15 100%); }
+.creative-thumb.vid-us { background: linear-gradient(135deg, #0d1e2e 0%, #142030 50%, #0a1520 100%); }
+.creative-thumb.img-br { background: linear-gradient(135deg, #1a1a0d 0%, #2a2510 50%, #1a1808 100%); }
+.creative-thumb.img-us { background: linear-gradient(135deg, #0d1020 0%, #141530 50%, #0a0d18 100%); }
+
+.creative-thumb-icon {
+  font-size: 28px;
+  opacity: 0.5;
+  position: relative;
+  z-index: 1;
+}
+.creative-thumb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.88;
+  transition: opacity 0.3s;
+  z-index: 2;
+}
+.creative-card:hover .creative-thumb-img { opacity: 1; }
+
+/* Thumb upload overlay */
+.thumb-upload-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(0,0,0,0.55);
+  opacity: 0;
+  transition: opacity 0.2s;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+}
+.creative-thumb:hover .thumb-upload-hint { opacity: 1; }
+.thumb-upload-hint span:first-child { font-size: 18px; }
+.thumb-upload-hint span:last-child {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 500;
+}
+.thumb-clear-btn {
+  position: absolute;
+  bottom: 6px; right: 6px;
+  z-index: 11;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  font-size: 10px;
+  color: var(--cream2);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+.thumb-clear-btn:hover { border-color: var(--red); color: var(--red); }
+.creative-thumb-img ~ .thumb-clear-btn,
+.creative-thumb[data-has-img="1"] .thumb-clear-btn { display: flex; }
+.type-badge {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.type-badge.vid-br { background: rgba(52,211,153,0.2); color: var(--br); border: 1px solid rgba(52,211,153,0.3); }
+.type-badge.vid-us { background: rgba(96,165,250,0.2); color: var(--us); border: 1px solid rgba(96,165,250,0.3); }
+.type-badge.img-br { background: rgba(201,168,76,0.2); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+.type-badge.img-us { background: rgba(168,85,247,0.2); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+
+.rank-badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #000;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.creative-body { padding: 16px; }
+.creative-name {
+  font-size: 12px;
+  color: var(--cream);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin-bottom: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.creative-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cm { display: flex; flex-direction: column; gap: 3px; }
+.cm-label {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gray);
+  font-weight: 400;
+}
+.cm-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--cream);
+}
+.cm-value.gold { color: var(--gold); }
+.cm-value.green { color: var(--br); }
+.cm-value.red { color: var(--red); }
+.cm-value.blue { color: var(--us); }
+
+/* Hook Rate Bar */
+.hook-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.hook-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray);
+  flex-shrink: 0;
+  width: 60px;
+}
+.hook-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.hook-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-dim));
+}
+.hook-pct {
+  font-size: 10px;
+  color: var(--gold);
+  font-weight: 500;
+  width: 35px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* No leads indicator */
+.no-leads {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--gray);
+  text-align: center;
+  padding: 4px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+  margin-top: 4px;
+}
+
+/* === TABLE === */
+.table-section { margin-bottom: 48px; }
+.data-table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.data-table thead tr {
+  background: var(--card2);
+  border-bottom: 1px solid var(--border);
+}
+.data-table th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+.data-table th:hover { color: var(--gold-light); }
+.data-table th .sort-icon { opacity: 0.4; margin-left: 4px; }
+.data-table th.sorted .sort-icon { opacity: 1; }
+.data-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table tbody tr:hover { background: rgba(201,168,76,0.04); }
+.data-table td { padding: 12px 16px; vertical-align: middle; }
+
+.td-name { color: var(--cream); font-weight: 400; max-width: 200px; }
+.td-name span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.flag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.flag-chip.br { background: var(--br-dim); color: var(--br); }
+.flag-chip.us { background: var(--us-dim); color: var(--us); }
+
+.td-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--cream);
+  text-align: right;
+  white-space: nowrap;
+}
+.td-num.gold { color: var(--gold); }
+.td-num.green { color: var(--br); }
+.td-num.red { color: var(--red); }
+.td-num.dim { color: var(--gray); }
+
+.mini-bar-cell { min-width: 80px; }
+.mini-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mini-bar-track {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+  min-width: 40px;
+}
+.mini-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+.mini-bar-fill.gold { background: var(--gold); }
+.mini-bar-fill.green { background: var(--br); }
+.mini-bar-fill.blue { background: var(--us); }
+
+.mini-val { font-size: 11px; color: var(--cream2); white-space: nowrap; }
+
+/* === FOOTER === */
+.footer {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+.footer-note {
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 0.1em;
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim { animation: fadeUp 0.6s ease both; }
+.anim-1 { animation-delay: 0.05s; }
+.anim-2 { animation-delay: 0.10s; }
+.anim-3 { animation-delay: 0.15s; }
+.anim-4 { animation-delay: 0.20s; }
+.anim-5 { animation-delay: 0.25s; }
+.anim-6 { animation-delay: 0.30s; }
+.anim-7 { animation-delay: 0.35s; }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .funnels-grid { grid-template-columns: 1fr; }
+  .retention-grid { grid-template-columns: 1fr; }
+  .creatives-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .creatives-grid { grid-template-columns: 1fr; }
+  .logo-name { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="header anim">
+    <div class="header-left">
+      <div class="logo-line">
+        <span class="logo-name">BTliê</span>
+        <span class="logo-dot"></span>
+      </div>
+      <span class="tagline">Dashboard de Performance · Campanhas Pagas</span>
+    </div>
+    <div class="header-right">
+      <div class="period-label">Período analisado</div>
+      <div class="period-value">01 Mai – 29 Mai 2026</div>
+    </div>
+  </header>
+
+  <!-- KPI SUMMARY -->
+  <div class="section-label anim anim-1"><h2>Visão Geral</h2></div>
+  <div class="kpi-grid">
+    <div class="kpi-card accent anim anim-1">
+      <div class="kpi-label">Investimento Total</div>
+      <div class="kpi-value gold">R$ 1.634</div>
+      <div class="kpi-sub">BR R$1.231 · EUA R$403</div>
+    </div>
+    <div class="kpi-card anim anim-2">
+      <span class="kpi-badge br">🇧🇷 Brasil</span>
+      <div class="kpi-label">Custo por Lead · BR</div>
+      <div class="kpi-value green">R$ 21,60</div>
+      <div class="kpi-sub">57 leads gerados</div>
+    </div>
+    <div class="kpi-card anim anim-3">
+      <span class="kpi-badge us">🇺🇸 EUA</span>
+      <div class="kpi-label">Custo por Lead · EUA</div>
+      <div class="kpi-value red">R$ 201,43</div>
+      <div class="kpi-sub">2 leads gerados</div>
+    </div>
+    <div class="kpi-card anim anim-4">
+      <div class="kpi-label">Total de Leads</div>
+      <div class="kpi-value">59</div>
+      <div class="kpi-sub">CPL médio R$ 27,70</div>
+    </div>
+    <div class="kpi-card anim anim-5">
+      <div class="kpi-label">Impressões Totais</div>
+      <div class="kpi-value">55.009</div>
+      <div class="kpi-sub">BR 44.590 · EUA 10.419</div>
+    </div>
+  </div>
+
+  <!-- FUNNELS -->
+  <div class="section-label anim anim-2"><h2>Funis de Conversão</h2></div>
+  <div class="funnels-grid" style="margin-bottom:48px;">
+
+    <!-- BRASIL FUNNEL -->
+    <div class="funnel-card anim anim-3">
+      <div class="funnel-header">
+        <div class="funnel-country">
+          <div class="funnel-flag br">🇧🇷</div>
+          <div>
+            <div class="funnel-title br">Brasil</div>
+            <div style="font-size:10px;color:var(--cream2);letter-spacing:0.15em;text-transform:uppercase;margin-top:2px;">Foco em Agendar Conversa</div>
+          </div>
+        </div>
+        <div class="funnel-cpl-badge">
+          <div class="funnel-cpl-label">Custo / Lead</div>
+          <div class="funnel-cpl-value br">R$ 21,60</div>
+        </div>
+      </div>
+
+      <div class="funnel-stages">
+        <!-- Impressões -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar br" style="width:100%;">
+              <span class="funnel-stage-name">Impressões</span>
+              <span class="funnel-stage-num">44.590</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv good">92,0% alcance</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- Alcance -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar br" style="width:92%;">
+              <span class="funnel-stage-name">Alcance</span>
+              <span class="funnel-stage-num">41.024</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv warn">25,4% view</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- ThruPlays -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar br" style="width:65%;">
+              <span class="funnel-stage-name">ThruPlays</span>
+              <span class="funnel-stage-num">10.429</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv warn">CTR 1,67%</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- Cliques -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar br" style="width:42%;">
+              <span class="funnel-stage-name">Cliques no Link</span>
+              <span class="funnel-stage-num">742</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv good">7,7% conv.</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- Leads -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar br" style="width:22%; background:linear-gradient(90deg,rgba(52,211,153,0.5),rgba(52,211,153,0.3)); border-color:rgba(52,211,153,0.6);">
+              <span class="funnel-stage-name">Leads</span>
+              <span class="funnel-stage-num" style="color:var(--br);font-size:22px;font-weight:500;">57</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini stats row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;padding-top:20px;border-top:1px solid var(--border);">
+        <div>
+          <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;">Gasto Total</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);">R$ 1.231</div>
+        </div>
+        <div>
+          <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;">CPM Médio</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);">R$ 27,62</div>
+        </div>
+        <div>
+          <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;">CPC Médio</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);">R$ 1,66</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EUA FUNNEL -->
+    <div class="funnel-card anim anim-4">
+      <div class="funnel-header">
+        <div class="funnel-country">
+          <div class="funnel-flag us">🇺🇸</div>
+          <div>
+            <div class="funnel-title us">Estados Unidos</div>
+            <div style="font-size:10px;color:var(--cream2);letter-spacing:0.15em;text-transform:uppercase;margin-top:2px;">Campanha EUA · Florida & Orlando</div>
+          </div>
+        </div>
+        <div class="funnel-cpl-badge">
+          <div class="funnel-cpl-label">Custo / Lead</div>
+          <div class="funnel-cpl-value us">R$ 201,43</div>
+        </div>
+      </div>
+
+      <div class="funnel-stages">
+        <!-- Impressões -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar us" style="width:100%;">
+              <span class="funnel-stage-name">Impressões</span>
+              <span class="funnel-stage-num">10.419</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv good">81,8% alcance</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- Alcance -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar us" style="width:82%;">
+              <span class="funnel-stage-name">Alcance</span>
+              <span class="funnel-stage-num">8.521</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv bad">3,2% view</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- ThruPlays -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar us" style="width:48%;">
+              <span class="funnel-stage-name">ThruPlays</span>
+              <span class="funnel-stage-num">271</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv warn">CTR 3,85%</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- Cliques -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar us" style="width:38%;">
+              <span class="funnel-stage-name">Cliques no Link</span>
+              <span class="funnel-stage-num">401</span>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-arrow">
+          <div class="funnel-arrow-line"></div>
+          <span class="funnel-conv bad">0,5% conv.</span>
+          <div class="funnel-arrow-line"></div>
+        </div>
+        <!-- Leads -->
+        <div class="funnel-stage">
+          <div class="funnel-bar-wrap">
+            <div class="funnel-bar us" style="width:14%; background:linear-gradient(90deg,rgba(96,165,250,0.5),rgba(96,165,250,0.3)); border-color:rgba(96,165,250,0.6);">
+              <span class="funnel-stage-name">Leads</span>
+              <span class="funnel-stage-num" style="color:var(--us);font-size:22px;font-weight:500;">2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini stats row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;padding-top:20px;border-top:1px solid var(--border);">
+        <div>
+          <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;">Gasto Total</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);">R$ 403</div>
+        </div>
+        <div>
+          <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;">CPM Médio</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);">R$ 38,66</div>
+        </div>
+        <div>
+          <div style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gray);margin-bottom:4px;">CPC Médio</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);">R$ 1,00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO RETENTION -->
+  <div class="section-label anim"><h2>Retenção de Vídeo</h2></div>
+  <div class="retention-grid retention-section anim">
+    <div class="retention-card">
+      <div class="retention-title">
+        <span class="retention-flag">🇧🇷</span>
+        <span class="retention-label" style="color:var(--br);">Brasil · Visualizações de Vídeo</span>
+      </div>
+      <div class="retention-bars">
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">25% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">10.591</span>
+              <span class="ret-pct">23,8% das imp.</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill br-25" style="width:100%"></div></div>
+        </div>
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">50% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">6.893</span>
+              <span class="ret-pct">65,1% dos 25%</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill br-50" style="width:65%"></div></div>
+        </div>
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">75% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">4.328</span>
+              <span class="ret-pct">62,8% dos 50%</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill br-75" style="width:41%"></div></div>
+        </div>
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">100% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">2.396</span>
+              <span class="ret-pct">55,4% dos 75%</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill br-100" style="width:23%"></div></div>
+        </div>
+        <div class="ret-row" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+          <div class="ret-top">
+            <span class="ret-name">ThruPlays (15s+)</span>
+            <div class="ret-vals">
+              <span class="ret-num" style="color:var(--br);">10.429</span>
+              <span class="ret-pct">23,4% das imp.</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill br-25" style="width:98%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="retention-card">
+      <div class="retention-title">
+        <span class="retention-flag">🇺🇸</span>
+        <span class="retention-label" style="color:var(--us);">EUA · Visualizações de Vídeo</span>
+      </div>
+      <div class="retention-bars">
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">25% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">227</span>
+              <span class="ret-pct">2,2% das imp.</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill us-25" style="width:100%"></div></div>
+        </div>
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">50% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">117</span>
+              <span class="ret-pct">51,5% dos 25%</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill us-50" style="width:52%"></div></div>
+        </div>
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">75% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">93</span>
+              <span class="ret-pct">79,5% dos 50%</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill us-75" style="width:41%"></div></div>
+        </div>
+        <div class="ret-row">
+          <div class="ret-top">
+            <span class="ret-name">100% Assistido</span>
+            <div class="ret-vals">
+              <span class="ret-num">64</span>
+              <span class="ret-pct">68,8% dos 75%</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill us-100" style="width:28%"></div></div>
+        </div>
+        <div class="ret-row" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+          <div class="ret-top">
+            <span class="ret-name">ThruPlays (15s+)</span>
+            <div class="ret-vals">
+              <span class="ret-num" style="color:var(--us);">271</span>
+              <span class="ret-pct">2,6% das imp.</span>
+            </div>
+          </div>
+          <div class="ret-track"><div class="ret-fill us-25" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATIVES RANKING -->
+  <div class="section-label anim"><h2>Ranking de Criativos</h2></div>
+  <div class="creatives-controls anim" id="filterBtns">
+    <button class="filter-btn active" onclick="filterCreatives('all',this)">Todos</button>
+    <button class="filter-btn" onclick="filterCreatives('BR',this)">🇧🇷 Brasil</button>
+    <button class="filter-btn" onclick="filterCreatives('US',this)">🇺🇸 EUA</button>
+    <button class="filter-btn" onclick="filterCreatives('VID',this)">▶ Vídeo</button>
+    <button class="filter-btn" onclick="filterCreatives('IMG',this)">🖼 Imagem</button>
+  </div>
+
+  <div class="creatives-grid" id="creativesGrid">
+    <!-- CARDS INJECTED BY JS -->
+  </div>
+
+  <!-- DETAILED TABLE -->
+  <div class="section-label" style="margin-top:48px;"><h2>Tabela Completa de Criativos</h2></div>
+  <div class="table-section">
+    <div class="data-table-wrap">
+      <table class="data-table" id="mainTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Criativo <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(1)">País <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(2)">Tipo <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(3)" style="text-align:right;">Gasto <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(4)" style="text-align:right;">Leads <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(5)" style="text-align:right;">CPL <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(6)">CTR Link <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(7)">Hook Rate <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(8)" style="text-align:right;">ThruPlays <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(9)" style="text-align:right;">Impressões <span class="sort-icon">↕</span></th>
+            <th onclick="sortTable(10)" style="text-align:right;">CPM <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span class="footer-brand">BTliê · Fengshui & Design</span>
+    <span class="footer-note">Dados: Meta Ads · 01/05/2026 – 29/05/2026 · Relatório gerado automaticamente</span>
+  </footer>
+</div>
+
+<script>
+// =====================
+//  DATA
+// =====================
+const rawCreatives = [
+  // país, nome, tipo, spend, leads, cpl, ctr_link, hook_rate, thruPlays, impressoes, p25, p50, p75, p100, cpm, cpc, thumb_url
+  // thumb_url (índice 16):
+  //   Imagens → URL gerada do hash: facebook.com/ads/image/?d={hash} (funciona se estiver logado no Facebook no mesmo browser)
+  //   Vídeos  → graph.facebook.com/{video_id}/picture (requer access_token da API; substitua por caminho local se preferir)
+  //   Alternativa robusta: baixe os arquivos para assets/ e use 'assets/IMG_06_EUA26.png'
+  ['BR','[V] BTliê 25.Nov 02 – Voce sabia','VID',216.19,8,27.02,2.53,0.448,348,2905,394,216,146,73,74.40,0,'https://graph.facebook.com/1164249568541074/picture'],
+  ['BR','AD11_PFS – NÃO CONSIGO ACEITAR MINHA CASA','VID',190.78,14,13.63,5.72,0.538,577,2222,368,230,162,104,85.86,0,'https://graph.facebook.com/1300462758800084/picture'],
+  ['BR','AD09_PFS – Bel não consigo aceitar minha casa','VID',146.38,11,13.31,4.44,0.558,486,2113,317,172,122,63,69.26,0,'https://graph.facebook.com/1248895257181371/picture'],
+  ['BR','VID_03_EUA26','VID',125.33,0,0,0.28,0.734,7912,27181,8355,5512,3323,1846,4.61,0,'https://graph.facebook.com/2089556024964544/picture'],
+  ['BR','IMG_07_BTELIE26','IMG',141.59,6,23.60,3.10,0.008,0,2492,0,0,0,0,56.82,0,'https://www.facebook.com/ads/image/?d=27f83aa5b4b796775e55e50d70d90686'],
+  ['BR','Post IG – A influência das cores em…','VID',84.28,0,0,2.97,0.455,656,3001,642,483,386,193,28.08,0,'https://graph.facebook.com/1676892243314446/picture'],
+  ['BR','AD08_PFS – BT casa bela com boas energias','VID',94.93,9,10.55,4.97,0.584,178,1229,235,116,79,51,77.24,0,'https://graph.facebook.com/2130318664434704/picture'],
+  ['BR','IMG_05_BTELIE26','IMG',81.74,3,27.25,4.26,0.044,23,1220,65,46,32,23,67.00,0,''],
+  ['BR','AD04_Storytelling – você e o ambiente','VID',37.74,3,12.58,5.37,0.491,88,317,66,33,18,8,119.06,0,'https://graph.facebook.com/2426049294452582/picture'],
+  ['BR','AD07_PFS – BT criativo feed Bel BPQN','VID',33.91,0,0,6.50,0.432,69,340,31,18,13,1,99.74,0,'https://graph.facebook.com/4356440674634907/picture'],
+  ['BR','IMG_06_BTELIE26','IMG',31.11,0,0,3.37,0.006,0,534,0,0,0,0,58.26,0,'https://www.facebook.com/ads/image/?d=463e5e5c440e7268a7237407b557438d'],
+  ['BR','AD10_PFS – na hora do projeto','VID',25.18,1,10.52,3.99,0.528,45,278,55,32,20,14,90.58,0,'https://graph.facebook.com/783897554766808/picture'],
+  ['BR','IMG_04_BTELIE26','IMG',19.92,2,9.86,4.11,0.016,1,407,6,4,2,1,48.94,0,'https://www.facebook.com/ads/image/?d=14992d3bf09d66cf72896f34181492ab'],
+  ['BR','IMG_03_BTELIE26','IMG',1.10,0,0,8.33,0.000,0,24,0,0,0,0,45.83,0,'https://www.facebook.com/ads/image/?d=747a579ed8e224c9a560bf835573385a'],
+  ['BR','VID_02_EUA26 (BR)','VID',0.62,0,0,0,0.365,20,159,23,12,9,7,3.90,0,'https://graph.facebook.com/2381245192397796/picture'],
+  ['BR','VID_05_EUA26 (BR)','VID',0.42,0,0,0.86,0.483,17,116,23,13,11,7,3.62,0,'https://graph.facebook.com/797769026550413/picture'],
+  ['BR','VID_04_EUA26 (BR)','VID',0.15,0,0,0,0.596,9,52,11,6,5,5,2.88,0,'https://graph.facebook.com/1641162713783869/picture'],
+  ['US','IMG_06_EUA26','IMG',132.73,1,131.17,2.04,0.023,0,5083,4,0,0,0,26.11,0,'https://www.facebook.com/ads/image/?d=e6b8cc6193d4d44eab9a6d1e089e5110'],
+  ['US','VID_01_EUA26','VID',122.36,1,92.13,5.98,0.441,207,2307,157,79,65,50,53.05,0,'https://graph.facebook.com/1516862709829418/picture'],
+  ['US','VID_02_EUA26','VID',107.15,0,0,7.63,0.161,50,1666,52,27,21,9,64.25,0,'https://graph.facebook.com/2381245192397796/picture'],
+  ['US','VID_03_EUA26','VID',15.06,0,0,2.52,0.272,14,262,14,11,7,5,57.48,0,'https://graph.facebook.com/2089556024964544/picture'],
+  ['US','IMG_01_EUA26','IMG',9.46,0,0,1.27,0.000,0,419,0,0,0,0,22.57,0,'https://www.facebook.com/ads/image/?d=0bb74a282170328ab2228e821fc483b1'],
+  ['US','IMG_02_EUA26','IMG',8.36,0,0,1.19,0.000,0,409,0,0,0,0,20.44,0,'https://www.facebook.com/ads/image/?d=608972da160f4e4380b1e529c945c1fd'],
+  ['US','IMG_03_EUA26','IMG',7.74,0,0,1.85,0.000,0,273,0,0,0,0,28.35,0,'https://www.facebook.com/ads/image/?d=3eccaca660fce0cf37760f92f75f39e2'],
+];
+// índice 16 = thumb_url: URL do criativo (fallback automático para gradiente se a imagem não carregar)
+
+const maxSpend = Math.max(...rawCreatives.map(r=>r[3]));
+const maxLeads = Math.max(...rawCreatives.map(r=>r[4]));
+const maxCpl   = Math.max(...rawCreatives.filter(r=>r[5]>0).map(r=>r[5]));
+const maxCtr   = Math.max(...rawCreatives.map(r=>r[6]));
+const maxHook  = Math.max(...rawCreatives.map(r=>r[7]));
+const maxThru  = Math.max(...rawCreatives.map(r=>r[8]));
+const maxImp   = Math.max(...rawCreatives.map(r=>r[9]));
+const maxCpm   = Math.max(...rawCreatives.map(r=>r[14]));
+
+// Sort by leads DESC then CPL ASC
+const brLeads = rawCreatives
+  .filter(r=>r[0]==='BR' && r[4]>0)
+  .sort((a,b)=> b[4]-a[4] || a[5]-b[5]);
+
+const ranked = [...brLeads, ...rawCreatives.filter(r=>r[0]==='BR' && r[4]===0), ...rawCreatives.filter(r=>r[0]==='US')];
+
+function fmt(n, decimals=2, prefix='', suffix='') {
+  if (n === 0 || n === null || n === undefined) return '—';
+  return prefix + n.toFixed(decimals).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + suffix;
+}
+function fmtInt(n) {
+  if (!n) return '—';
+  return Math.round(n).toLocaleString('pt-BR');
+}
+function pctFmt(n) {
+  if (!n) return '—';
+  return (n*100).toFixed(1).replace('.',',') + '%';
+}
+
+// =====================
+//  CREATIVE CARDS
+// =====================
+function getThumbClass(pais, tipo) {
+  return `${tipo.toLowerCase()}-${pais.toLowerCase()}`;
+}
+function getTypeClass(pais, tipo) {
+  return `${tipo.toLowerCase()}-${pais.toLowerCase()}`;
+}
+function getTypeLabel(pais, tipo) {
+  return tipo === 'VID' ? '▶ Vídeo' : '🖼 Imagem';
+}
+function getIcon(tipo) {
+  return tipo === 'VID' ? '▶' : '🖼';
+}
+function getCplColor(cpl, pais) {
+  if (cpl === 0) return 'dim';
+  if (pais === 'BR') {
+    if (cpl < 15) return 'green';
+    if (cpl < 30) return 'gold';
+    return 'red';
+  } else {
+    if (cpl < 100) return 'green';
+    if (cpl < 200) return 'gold';
+    return 'red';
+  }
+}
+
+function buildCards(filter) {
+  const grid = document.getElementById('creativesGrid');
+  let data = rawCreatives;
+  if (filter === 'BR') data = data.filter(r=>r[0]==='BR');
+  else if (filter === 'US') data = data.filter(r=>r[0]==='US');
+  else if (filter === 'VID') data = data.filter(r=>r[2]==='VID');
+  else if (filter === 'IMG') data = data.filter(r=>r[2]==='IMG');
+
+  // sort: has leads first, then by CPL asc, then spend desc
+  data = [...data].sort((a,b)=>{
+    if (a[4]>0 && b[4]===0) return -1;
+    if (a[4]===0 && b[4]>0) return 1;
+    if (a[4]>0 && b[4]>0) return a[5]-b[5];
+    return b[3]-a[3];
+  });
+
+  let rankCount = 0;
+  grid.innerHTML = data.map((r,i) => {
+    const [pais,nome,tipo,spend,leads,cpl,ctr,hook,thruPlays,imp,p25,p50,p75,p100,cpm] = r;
+    const isTop = leads > 0 && ++rankCount <= 3;
+    const rankNum = isTop ? rankCount : null;
+    const thumbClass = getThumbClass(pais, tipo);
+    const typeClass = getTypeClass(pais, tipo);
+    const cplColor = getCplColor(cpl, pais);
+    const hookPct = Math.round(hook*100);
+    const hookBar = Math.min(100, hookPct);
+    const shortName = nome.length > 40 ? nome.substring(0,38)+'…' : nome;
+    const savedImg = getThumbFromStorage(nome);
+    const thumbSrc = savedImg || '';
+    const hasImg = !!thumbSrc;
+    const safeNome = nome.replace(/'/g,"\\'");
+
+    return `
+    <div class="creative-card ${isTop?'top3':''}" data-pais="${pais}" data-tipo="${tipo}">
+      <div class="creative-thumb ${thumbClass}" data-has-img="${hasImg?'1':'0'}">
+        <span class="creative-thumb-icon">${getIcon(tipo)}</span>
+        ${hasImg ? `<img src="${thumbSrc}" alt="${nome}" class="creative-thumb-img">` : ''}
+        <div class="thumb-upload-hint" onclick="pickThumb('${safeNome}',this)">
+          <span>📎</span><span>Adicionar imagem</span>
+        </div>
+        <button class="thumb-clear-btn" title="Remover imagem" onclick="event.stopPropagation();clearThumb('${safeNome}',this)">✕</button>
+        <span class="type-badge ${typeClass}">${pais === 'BR' ? '🇧🇷' : '🇺🇸'} ${getTypeLabel(pais,tipo)}</span>
+        ${rankNum ? `<span class="rank-badge">#${rankNum}</span>` : ''}
+      </div>
+      <div class="creative-body">
+        <div class="creative-name" title="${nome}">${shortName}</div>
+        <div class="creative-metrics">
+          <div class="cm">
+            <div class="cm-label">Leads</div>
+            <div class="cm-value ${leads>0?'green':'dim'}">${leads > 0 ? leads : '—'}</div>
+          </div>
+          <div class="cm">
+            <div class="cm-label">CPL</div>
+            <div class="cm-value ${cplColor}">${cpl>0? 'R$'+cpl.toFixed(0) : '—'}</div>
+          </div>
+          <div class="cm">
+            <div class="cm-label">Gasto</div>
+            <div class="cm-value">R$${Math.round(spend)}</div>
+          </div>
+          <div class="cm">
+            <div class="cm-label">CTR Link</div>
+            <div class="cm-value blue">${ctr>0? ctr.toFixed(2).replace('.',',')+'%' : '—'}</div>
+          </div>
+          <div class="cm">
+            <div class="cm-label">ThruPlays</div>
+            <div class="cm-value">${thruPlays>0? fmtInt(thruPlays) : '—'}</div>
+          </div>
+          <div class="cm">
+            <div class="cm-label">Impressões</div>
+            <div class="cm-value">${fmtInt(imp)}</div>
+          </div>
+        </div>
+        <div class="hook-bar-row">
+          <span class="hook-label">Hook Rate</span>
+          <div class="hook-track"><div class="hook-fill" style="width:${hookBar}%"></div></div>
+          <span class="hook-pct">${hook>0? hookPct+'%' : '—'}</span>
+        </div>
+        ${leads === 0 ? '<div class="no-leads">Sem leads no período</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterCreatives(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildCards(filter);
+}
+
+// =====================
+//  TABLE
+// =====================
+let sortCol = 5;
+let sortAsc = true;
+
+function buildTable() {
+  const tbody = document.getElementById('tableBody');
+  let data = [...rawCreatives];
+  data.sort((a,b)=>{
+    let va = a[colToIdx(sortCol)];
+    let vb = b[colToIdx(sortCol)];
+    if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    va = va || 0; vb = vb || 0;
+    return sortAsc ? va-vb : vb-va;
+  });
+
+  tbody.innerHTML = data.map(r => {
+    const [pais,nome,tipo,spend,leads,cpl,ctr,hook,thruPlays,imp,p25,p50,p75,p100,cpm] = r;
+    const cplColor = getCplColor(cpl, pais);
+    const hookPct = hook > 0 ? (hook*100).toFixed(1)+'%' : '—';
+    return `
+    <tr>
+      <td class="td-name"><span title="${nome}">${nome}</span></td>
+      <td><span class="flag-chip ${pais.toLowerCase()}">${pais === 'BR' ? '🇧🇷 BR' : '🇺🇸 US'}</span></td>
+      <td><span style="font-size:10px;letter-spacing:0.1em;color:var(--cream2);">${tipo}</span></td>
+      <td class="td-num">R$ ${spend.toFixed(2).replace('.',',')}</td>
+      <td class="td-num ${leads>0?'green':'dim'}">${leads>0?leads:'—'}</td>
+      <td class="td-num ${cplColor}">${cpl>0? 'R$ '+cpl.toFixed(2).replace('.',',') : '—'}</td>
+      <td class="mini-bar-cell">
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-track"><div class="mini-bar-fill blue" style="width:${Math.min(100,(ctr/maxCtr)*100)}%"></div></div>
+          <span class="mini-val">${ctr>0? ctr.toFixed(2).replace('.',',')+'%':'—'}</span>
+        </div>
+      </td>
+      <td class="mini-bar-cell">
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-track"><div class="mini-bar-fill gold" style="width:${Math.min(100,(hook/maxHook)*100)}%"></div></div>
+          <span class="mini-val">${hookPct}</span>
+        </div>
+      </td>
+      <td class="td-num">${thruPlays>0? fmtInt(thruPlays):'—'}</td>
+      <td class="td-num">${fmtInt(imp)}</td>
+      <td class="td-num">${cpm>0? 'R$ '+cpm.toFixed(2).replace('.',','):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function colToIdx(col) {
+  const map = {0:1, 1:0, 2:2, 3:3, 4:4, 5:5, 6:6, 7:7, 8:8, 9:9, 10:14};
+  return map[col] ?? col;
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = col === 5 ? true : false; }
+  document.querySelectorAll('.data-table th').forEach((th,i)=>{
+    th.classList.toggle('sorted', i===col);
+    const icon = th.querySelector('.sort-icon');
+    if (icon) icon.textContent = i===col ? (sortAsc?'↑':'↓') : '↕';
+  });
+  buildTable();
+}
+
+// =====================
+//  THUMBNAIL LOCAL STORAGE
+// =====================
+const THUMB_PREFIX = 'btelie_thumb_';
+
+function getThumbFromStorage(nome) {
+  try { return localStorage.getItem(THUMB_PREFIX + nome) || ''; }
+  catch(e) { return ''; }
+}
+
+function saveThumbToStorage(nome, dataUrl) {
+  try { localStorage.setItem(THUMB_PREFIX + nome, dataUrl); }
+  catch(e) { alert('Imagem muito grande para armazenar. Tente uma versão menor (< 1MB).'); }
+}
+
+function clearThumb(nome, btn) {
+  try { localStorage.removeItem(THUMB_PREFIX + nome); }
+  catch(e) {}
+  const thumb = btn.closest('.creative-thumb');
+  const img = thumb.querySelector('.creative-thumb-img');
+  if (img) img.remove();
+  thumb.setAttribute('data-has-img','0');
+  btn.style.display = 'none';
+}
+
+// Hidden file input reused for all picks
+const _fileInput = document.createElement('input');
+_fileInput.type = 'file';
+_fileInput.accept = 'image/*';
+let _pickNome = '';
+let _pickHint = null;
+
+_fileInput.addEventListener('change', () => {
+  const file = _fileInput.files[0];
+  if (!file || !_pickNome) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = e.target.result;
+    saveThumbToStorage(_pickNome, dataUrl);
+    // Update DOM without full rebuild
+    const thumb = _pickHint.closest('.creative-thumb');
+    let img = thumb.querySelector('.creative-thumb-img');
+    if (!img) {
+      img = document.createElement('img');
+      img.className = 'creative-thumb-img';
+      thumb.insertBefore(img, thumb.firstChild.nextSibling);
+    }
+    img.src = dataUrl;
+    img.alt = _pickNome;
+    thumb.setAttribute('data-has-img','1');
+    const clearBtn = thumb.querySelector('.thumb-clear-btn');
+    if (clearBtn) clearBtn.style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+  _fileInput.value = '';
+});
+
+function pickThumb(nome, hintEl) {
+  _pickNome = nome;
+  _pickHint = hintEl;
+  _fileInput.click();
+}
+
+// =====================
+//  INIT
+// =====================
+buildCards('all');
+buildTable();
+// Default sort by CPL asc (only leads)
+sortTable(5);
+</script>
+</body>
+</html>

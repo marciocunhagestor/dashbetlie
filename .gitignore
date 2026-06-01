@@ -1,0 +1,8 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local test assets (não fazem parte do deploy)
+test_img.jpg
+test_vid.jpg
+dashboard.html
